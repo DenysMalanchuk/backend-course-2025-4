@@ -51,3 +51,4 @@ http.createServer((req, res) => {
 }).listen(options.port, options.host, () => {
   console.log(`Server running at http://${options.host}:${options.port}/`);
 });
+// TODO: Додати логування запитів
