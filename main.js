@@ -26,24 +26,28 @@ http.createServer((req, res) => {
 
     let json = JSON.parse(data);
     let url = new URL(req.url, `http://${options.host}:${options.port}`);
-    let mfo = url.searchParams.get("mfo");
-    let normal = url.searchParams.get("normal");
+    let furnished = url.searchParams.get("furnished");
+    let maxPrice = url.searchParams.get("max_price");
 
-    let banks = json.banks;
-    if (normal === "true") {
-      banks = banks.filter(b => b.COD_STATE === 1);
+    let houses = json.houses;
+
+    if (furnished === "true") {
+      houses = houses.filter(h => h.furnishingstatus === "furnished");
     }
 
-    let result = banks.map(b => {
-      let obj = {};
-      if (mfo === "true") obj.mfo_code = b.MFO;
-      obj.name = b.NAME;
-      obj.state_code = b.COD_STATE;
-      return obj;
-    });
+    if (maxPrice) {
+      const priceLimit = parseFloat(maxPrice);
+      houses = houses.filter(h => h.price < priceLimit);
+    }
+
+    let result = houses.map(h => ({
+      price: h.price,
+      area: h.area,
+      furnishingstatus: h.furnishingstatus
+    }));
 
     const builder = new XMLBuilder();
-    const xml = builder.build({ banks: { bank: result } });
+    const xml = builder.build({ houses: { house: result } });
 
     res.writeHead(200, { "Content-Type": "application/xml" });
     res.end(xml);
@@ -51,4 +55,5 @@ http.createServer((req, res) => {
 }).listen(options.port, options.host, () => {
   console.log(`Server running at http://${options.host}:${options.port}/`);
 });
+
 // TODO: Додати логування запитів
